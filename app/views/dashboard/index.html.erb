@@ -1,0 +1,150 @@
+<% content_for :page_title, "Дашборд" %>
+
+<%= turbo_stream_from "audit_reports_#{current_user.id}" %>
+
+<!-- Stats Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+  <div class="bg-slate-900 rounded-xl p-6 border border-slate-800">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm text-slate-500">Всего локаций</p>
+        <p class="text-2xl font-bold text-slate-100 mt-1"><%= @stats[:total_locations] %></p>
+      </div>
+      <div class="w-12 h-12 rounded-lg bg-cyan-500/10 flex items-center justify-center text-2xl">
+        📍
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-slate-900 rounded-xl p-6 border border-slate-800">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm text-slate-500">Всего аудитов</p>
+        <p class="text-2xl font-bold text-slate-100 mt-1"><%= @stats[:total_audits] %></p>
+      </div>
+      <div class="w-12 h-12 rounded-lg bg-purple-500/10 flex items-center justify-center text-2xl">
+        📋
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-slate-900 rounded-xl p-6 border border-slate-800">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm text-slate-500">Средний Score</p>
+        <p class="text-2xl font-bold <%= @stats[:average_score] >= 60 ? 'text-green-400' : 'text-yellow-400' %> mt-1">
+          <%= @stats[:average_score] %>
+        </p>
+      </div>
+      <div class="w-12 h-12 rounded-lg bg-green-500/10 flex items-center justify-center text-2xl">
+        📈
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-slate-900 rounded-xl p-6 border border-slate-800">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-sm text-slate-500">Требуют внимания</p>
+        <p class="text-2xl font-bold <%= @stats[:locations_need_attention] > 0 ? 'text-red-400' : 'text-slate-100' %> mt-1">
+          <%= @stats[:locations_need_attention] %>
+        </p>
+      </div>
+      <div class="w-12 h-12 rounded-lg bg-red-500/10 flex items-center justify-center text-2xl">
+        ⚠️
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+  <!-- Recent Locations -->
+  <div class="bg-slate-900 rounded-xl border border-slate-800">
+    <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+      <h3 class="text-lg font-semibold text-slate-100">Последние локации</h3>
+      <%= link_to "Все локации →", locations_path, class: "text-sm text-cyan-400 hover:text-cyan-300" %>
+    </div>
+    <div class="divide-y divide-slate-800">
+      <% @locations.each do |location| %>
+        <%= link_to location_path(location), class: "block p-4 hover:bg-slate-800/50 transition-colors" do %>
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="font-medium text-slate-200"><%= location.name %></h4>
+              <p class="text-sm text-slate-500 mt-1"><%= location.address %></p>
+            </div>
+            <div class="text-right">
+              <span id="location_score_<%= location.id %>" class="text-2xl font-bold <%= location.health_score >= 60 ? 'text-green-400' : location.health_score >= 40 ? 'text-yellow-400' : 'text-red-400' %>">
+                <%= location.health_score.round %>
+              </span>
+              <p class="text-xs text-slate-500">Score</p>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+      
+      <% if @locations.empty? %>
+        <div class="p-8 text-center text-slate-500">
+          <p class="text-4xl mb-4">📍</p>
+          <p>Нет локаций. Добавьте первую через букмарклет.</p>
+          <%= link_to "Получить букмарклет", '/bookmarklet/index.html', target: '_blank', class: "inline-block mt-4 text-cyan-400 hover:text-cyan-300" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Recent Audit Reports -->
+  <div class="bg-slate-900 rounded-xl border border-slate-800">
+    <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+      <h3 class="text-lg font-semibold text-slate-100">Последние аудиты</h3>
+      <%= link_to "Все отчеты →", audit_reports_path, class: "text-sm text-cyan-400 hover:text-cyan-300" %>
+    </div>
+    <div class="divide-y divide-slate-800">
+      <% @audit_reports.each do |report| %>
+        <%= link_to audit_report_path(report), class: "block p-4 hover:bg-slate-800/50 transition-colors" do %>
+          <div class="flex items-center justify-between">
+            <div>
+              <h4 class="font-medium text-slate-200"><%= report.location.name %></h4>
+              <p class="text-sm text-slate-500 mt-1">
+                <%= l report.created_at, format: :short %>
+                <span class="ml-2 px-2 py-0.5 rounded text-xs <%= report.completed? ? 'bg-green-500/10 text-green-400' : report.processing? ? 'bg-yellow-500/10 text-yellow-400' : 'bg-red-500/10 text-red-400' %>">
+                  <%= report.status %>
+                </span>
+              </p>
+            </div>
+            <div class="text-right">
+              <span class="text-2xl font-bold <%= report.overall_score >= 60 ? 'text-green-400' : report.overall_score >= 40 ? 'text-yellow-400' : 'text-red-400' %>">
+                <%= report.overall_score.round %>
+              </span>
+              <p class="text-xs text-slate-500">Score</p>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+      
+      <% if @audit_reports.empty? %>
+        <div class="p-8 text-center text-slate-500">
+          <p class="text-4xl mb-4">📋</p>
+          <p>Нет аудитов. Запустите аудит для ваших локаций.</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="mt-8 bg-gradient-to-r from-cyan-500/10 to-purple-500/10 rounded-xl p-6 border border-cyan-500/20">
+  <div class="flex items-center justify-between">
+    <div>
+      <h3 class="text-lg font-semibold text-slate-100">Быстрые действия</h3>
+      <p class="text-slate-500 mt-1">Используйте букмарклет для быстрого сбора данных с карт</p>
+    </div>
+    <div class="flex gap-4">
+      <%= link_to '/bookmarklet/index.html', target: '_blank', class: "px-6 py-3 bg-cyan-500 hover:bg-cyan-600 text-white rounded-lg font-medium transition-colors" do %>
+        🚀 Установить букмарклет
+      <% end %>
+      <%= link_to new_location_path, class: "px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-medium transition-colors" do %>
+        + Добавить локацию
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,23 @@
+ru:
+  health_status:
+    excellent: "Отлично"
+    good: "Хорошо"
+    needs_improvement: "Требует улучшений"
+    critical: "Критическое состояние"
+  
+  categories:
+    reviews: "Отзывы"
+    description: "Описание"
+    visuals: "Визуал"
+  
+  date:
+    formats:
+      default: "%d.%m.%Y"
+      short: "%d.%m.%Y %H:%M"
+      long: "%d %B %Y %H:%M"
+  
+  time:
+    formats:
+      default: "%d.%m.%Y %H:%M"
+      short: "%d.%m %H:%M"
+      long: "%d %B %Y %H:%M"

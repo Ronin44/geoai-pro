@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GeoAI Pro - Полный сбор данных</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      min-height: 100vh;
+      color: #f1f5f9;
+      padding: 20px;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .logo {
+      font-size: 48px;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 24px;
+      background: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      color: #64748b;
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-item {
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #38bdf8;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    .location-info {
+      background: #334155;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .location-info h3 {
+      color: #38bdf8;
+      font-size: 16px;
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+    .location-info p {
+      color: #94a3b8;
+      font-size: 12px;
+      line-height: 1.5;
+      word-break: break-all;
+    }
+    .data-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      background: #334155;
+      border: none;
+      border-radius: 6px;
+      color: #94a3b8;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover {
+      background: #475569;
+    }
+    .tab-btn.active {
+      background: #0ea5e9;
+      color: white;
+    }
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      color: #94a3b8;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 16px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      color: #f1f5f9;
+      font-size: 14px;
+      transition: border-color 0.2s;
+    }
+    input[type="password"]:focus {
+      outline: none;
+      border-color: #38bdf8;
+    }
+    .btn {
+      width: 100%;
+      padding: 14px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 30px -10px rgba(14, 165, 233, 0.5);
+    }
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .status {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+    .status.success {
+      background: #065f46;
+      color: #6ee7b7;
+      display: block;
+    }
+    .status.error {
+      background: #7f1d1d;
+      color: #fca5a5;
+      display: block;
+    }
+    .status.loading {
+      background: #1e3a8a;
+      color: #93c5fd;
+      display: block;
+    }
+    .data-preview {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      color: #94a3b8;
+      max-height: 300px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+    .data-section {
+      margin-bottom: 16px;
+    }
+    .data-section h4 {
+      color: #38bdf8;
+      font-size: 13px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .data-item {
+      background: #1e293b;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .data-item strong {
+      color: #e2e8f0;
+    }
+    .data-item span {
+      color: #94a3b8;
+    }
+    .help-text {
+      color: #64748b;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: #334155;
+      border-radius: 2px;
+      margin-top: 12px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #0ea5e9, #6366f1);
+      width: 0%;
+      transition: width 0.3s;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="logo">🛰️</div>
+      <h1>GeoAI Pro Зонд</h1>
+      <p class="subtitle">Полный сбор данных со страницы</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="card">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-value" id="stat-html">0</div>
+          <div class="stat-label">KB HTML</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="stat-text">0</div>
+          <div class="stat-label">KB Текста</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-value" id="stat-images">0</div>
+          <div class="stat-label">Фото</div>
+        </div>
+      </div>
+      
+      <div class="location-info">
+        <h3 id="location-name">🔍 Сканирование страницы...</h3>
+        <p id="location-url">-</p>
+      </div>
+
+      <!-- Data Tabs -->
+      <div class="data-tabs">
+        <button class="tab-btn active" data-tab="extracted">📍 Данные</button>
+        <button class="tab-btn" data-tab="meta">🏷️ Мета</button>
+        <button class="tab-btn" data-tab="text">📝 Текст</button>
+        <button class="tab-btn" data-tab="html">💻 HTML</button>
+      </div>
+
+      <!-- Tab Contents -->
+      <div id="tab-extracted" class="tab-content active">
+        <div id="extracted-data" class="data-preview">Сканирование...</div>
+      </div>
+      <div id="tab-meta" class="tab-content">
+        <div id="meta-data" class="data-preview">Сканирование...</div>
+      </div>
+      <div id="tab-text" class="tab-content">
+        <div id="text-data" class="data-preview">Сканирование...</div>
+      </div>
+      <div id="tab-html" class="tab-content">
+        <div id="html-data" class="data-preview">Сканирование...</div>
+      </div>
+    </div>
+
+    <!-- API Form -->
+    <div class="card">
+      <div class="form-group">
+        <label for="api-key">🔑 API ключ GeoAI Pro</label>
+        <input type="password" id="api-key" placeholder="Введите ваш API ключ">
+        <p class="help-text">Найдите ключ в личном кабинете: Настройки → API</p>
+      </div>
+
+      <button id="scan-btn" class="btn btn-primary">
+        📡 Отправить полные данные на анализ
+      </button>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+      </div>
+
+      <div id="status" class="status"></div>
+    </div>
+
+    <!-- Info -->
+    <div class="card">
+      <h3 style="color: #38bdf8; margin-bottom: 12px; font-size: 16px;">📊 Что будет проанализировано:</h3>
+      <ul style="color: #94a3b8; font-size: 13px; padding-left: 20px; line-height: 1.8;">
+        <li><strong>Оценка</strong> — общий балл 0-100</li>
+        <li><strong>Выжимка</strong> — краткое резюме</li>
+        <li><strong>Плюсы</strong> — сильные стороны</li>
+        <li><strong>Минусы</strong> — проблемы и недочёты</li>
+        <li><strong>План</strong> — пошаговые рекомендации</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // FULL DATA COLLECTION
+    // ==========================================
+    
+    const collectedData = {
+      timestamp: new Date().toISOString(),
+      url: window.location.href,
+      title: document.title,
+      userAgent: navigator.userAgent,
+      viewport: { width: window.innerWidth, height: window.innerHeight }
+    };
+
+    // Progress tracking
+    let progress = 0;
+    function updateProgress(percent) {
+      document.getElementById('progress').style.width = percent + '%';
+    }
+
+    // Collect all data
+    async function collectAllData() {
+      updateProgress(10);
+      
+      // 1. Full HTML & Text
+      collectedData.fullHTML = document.documentElement.innerHTML;
+      collectedData.bodyHTML = document.body?.innerHTML || '';
+      collectedData.fullText = document.body?.innerText || document.body?.textContent || '';
+      
+      updateProgress(30);
+      
+      // 2. Metadata
+      collectedData.metadata = {
+        description: getMetaContent('description'),
+        keywords: getMetaContent('keywords'),
+        author: getMetaContent('author'),
+        ogTitle: getMetaContent('og:title'),
+        ogDescription: getMetaContent('og:description'),
+        ogImage: getMetaContent('og:image'),
+        canonical: getLinkHref('canonical')
+      };
+      
+      updateProgress(50);
+      
+      // 3. Images
+      collectedData.images = Array.from(document.images || []).map(img => ({
+        src: img.src,
+        alt: img.alt,
+        width: img.naturalWidth,
+        height: img.naturalHeight
+      })).filter(img => img.src && !img.src.startsWith('data:')).slice(0, 50);
+      
+      updateProgress(60);
+      
+      // 4. Map-specific extraction
+      const mapProvider = detectMapProvider();
+      collectedData.mapProvider = mapProvider;
+      collectedData.extracted = extractMapData(mapProvider);
+      
+      updateProgress(80);
+      
+      // 5. Structured data
+      collectedData.structuredData = extractStructuredData();
+      
+      updateProgress(100);
+      
+      return collectedData;
+    }
+
+    function getMetaContent(name) {
+      const meta = document.querySelector(`meta[name="${name}"], meta[property="${name}"]`);
+      return meta ? meta.content : null;
+    }
+
+    function getLinkHref(rel) {
+      const link = document.querySelector(`link[rel="${rel}"]`);
+      return link ? link.href : null;
+    }
+
+    function detectMapProvider() {
+      const url = window.location.href;
+      if (url.includes('yandex.ru/maps') || url.includes('yandex.com/maps')) return 'yandex';
+      if (url.includes('google.com/maps') || url.includes('maps.google.com')) return 'google';
+      return 'unknown';
+    }
+
+    function extractMapData(provider) {
+      const data = {
+        name: null, address: null, category: null, rating: null,
+        reviewCount: null, phone: null, website: null, hours: null,
+        coordinates: null, photos: [], reviews: []
+      };
+      
+      if (provider === 'yandex') {
+        // Yandex Maps selectors
+        const selectors = {
+          name: ['h1[class*="title"]', '[class*="card-title"]', '[class*="org-title"]', 'h1'],
+          address: ['[class*="address"]', '[itemprop="address"]', '[class*="location"]'],
+          category: ['[class*="category"]', '[class*="rubrics"]', '[class*="type"]'],
+          rating: ['[class*="rating"] [class*="value"]', '[class*="rating-value"]'],
+          reviewCount: ['[class*="reviews-count"]', '[class*="rating"] [class*="count"]'],
+          phone: ['[itemprop="telephone"]', '[class*="phone"]', 'a[href^="tel:"]'],
+          website: ['[itemprop="url"]', '[class*="website"] a'],
+          hours: ['[itemprop="openingHours"]', '[class*="hours"]', '[class*="schedule"]']
+        };
+        
+        for (const [field, fieldSelectors] of Object.entries(selectors)) {
+          for (const selector of fieldSelectors) {
+            const el = document.querySelector(selector);
+            if (el) {
+              data[field] = el.textContent?.trim() || el.getAttribute('href');
+              break;
+            }
+          }
+        }
+        
+        // Extract photos
+        const photos = document.querySelectorAll('[class*="gallery"] img, [class*="photo"] img');
+        data.photos = Array.from(photos).slice(0, 10).map(img => ({
+          src: img.src, alt: img.alt
+        })).filter(p => p.src);
+        
+        // Extract reviews preview
+        const reviews = document.querySelectorAll('[class*="review"]');
+        data.reviews = Array.from(reviews).slice(0, 5).map(el => ({
+          text: el.textContent?.trim().substring(0, 300),
+          author: el.querySelector('[class*="author"]')?.textContent?.trim()
+        })).filter(r => r.text);
+        
+        // Yandex Org ID
+        const urlMatch = window.location.pathname.match(/\/org\/(\d+)/);
+        if (urlMatch) data.yandexOrgId = urlMatch[1];
+      }
+      
+      return data;
+    }
+
+    function extractStructuredData() {
+      const data = [];
+      const jsonLdScripts = document.querySelectorAll('script[type="application/ld+json"]');
+      jsonLdScripts.forEach(script => {
+        try {
+          data.push({ type: 'JSON-LD', content: JSON.parse(script.textContent) });
+        } catch (e) {}
+      });
+      return data;
+    }
+
+    // ==========================================
+    // UI UPDATES
+    // ==========================================
+    
+    function updateUI(data) {
+      // Stats
+      const htmlSize = (data.fullHTML?.length || 0) / 1024;
+      const textSize = (data.fullText?.length || 0) / 1024;
+      
+      document.getElementById('stat-html').textContent = htmlSize.toFixed(1);
+      document.getElementById('stat-text').textContent = textSize.toFixed(1);
+      document.getElementById('stat-images').textContent = data.images?.length || 0;
+      
+      // Location info
+      const extracted = data.extracted || {};
+      document.getElementById('location-name').textContent = extracted.name || data.title || 'Неизвестная локация';
+      document.getElementById('location-url').textContent = data.url;
+      
+      // Tab contents
+      document.getElementById('extracted-data').textContent = JSON.stringify(extracted, null, 2);
+      document.getElementById('meta-data').textContent = JSON.stringify(data.metadata, null, 2);
+      document.getElementById('text-data').textContent = data.fullText?.substring(0, 5000) + '...' || 'Нет текста';
+      document.getElementById('html-data').textContent = data.bodyHTML?.substring(0, 3000) + '...' || 'Нет HTML';
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    // ==========================================
+    // API COMMUNICATION
+    // ==========================================
+    
+    const API_URL = 'http://localhost:3002/api/v1/probes';
+
+    function showStatus(message, type) {
+      const statusEl = document.getElementById('status');
+      statusEl.textContent = message;
+      statusEl.className = 'status ' + type;
+    }
+
+    async function sendData() {
+      const apiKey = document.getElementById('api-key').value.trim();
+      const btn = document.getElementById('scan-btn');
+
+      if (!apiKey) {
+        showStatus('❌ Введите API ключ', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      showStatus('⏳ Отправка данных (' + (JSON.stringify(collectedData).length / 1024).toFixed(1) + ' KB)...', 'loading');
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-API-Key': apiKey
+          },
+          body: JSON.stringify({
+            probe: {
+              url: collectedData.url,
+              title: collectedData.title,
+              map_provider: collectedData.mapProvider,
+              external_id: collectedData.extracted?.yandexOrgId || collectedData.extracted?.googlePlaceId,
+              full_html: collectedData.fullHTML,
+              full_text: collectedData.fullText,
+              metadata: collectedData.metadata,
+              extracted: collectedData.extracted,
+              images: collectedData.images,
+              structured_data: collectedData.structuredData,
+              raw_data: collectedData
+            }
+          })
+        });
+
+        if (response.ok) {
+          const result = await response.json();
+          showStatus('✅ Данные успешно отправлены! ID: ' + result.location_id, 'success');
+          
+          setTimeout(() => {
+            window.open('http://localhost:3002/locations', '_blank');
+            window.close();
+          }, 2000);
+        } else if (response.status === 401) {
+          showStatus('❌ Неверный API ключ', 'error');
+          btn.disabled = false;
+        } else {
+          const error = await response.text();
+          showStatus('❌ Ошибка: ' + error, 'error');
+          btn.disabled = false;
+        }
+      } catch (error) {
+        showStatus('❌ Ошибка соединения: ' + error.message, 'error');
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById('scan-btn').addEventListener('click', sendData);
+
+    // Auto-fill API key
+    const savedKey = localStorage.getItem('geoai_api_key');
+    if (savedKey) {
+      document.getElementById('api-key').value = savedKey;
+    }
+    document.getElementById('api-key').addEventListener('input', (e) => {
+      localStorage.setItem('geoai_api_key', e.target.value);
+    });
+
+    // ==========================================
+    // INITIALIZE
+    // ==========================================
+    
+    (async function init() {
+      await collectAllData();
+      updateUI(collectedData);
+    })();
+  </script>
+</body>
+</html>

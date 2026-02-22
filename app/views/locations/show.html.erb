@@ -1,0 +1,165 @@
+<% content_for :page_title, @location.name %>
+
+<div class="max-w-4xl mx-auto">
+  <!-- Header -->
+  <div class="mb-8">
+    <%= link_to "← Назад к локациям", locations_path, class: "text-slate-400 hover:text-slate-200 mb-4 inline-block" %>
+    
+    <div class="flex items-start justify-between">
+      <div>
+        <div class="flex items-center gap-3">
+          <h1 class="text-2xl font-bold text-slate-100"><%= @location.name %></h1>
+          <% if @location.map_provider %>
+            <span class="px-2 py-1 bg-slate-800 text-slate-400 text-sm rounded">
+              <%= @location.map_provider %>
+            </span>
+          <% end %>
+        </div>
+        <p class="text-slate-500 mt-2"><%= @location.address %></p>
+        
+        <div class="flex items-center gap-6 mt-4">
+          <span class="text-slate-400">
+            ⭐ <%= @location.average_rating.round(1) %> 
+            <span class="text-slate-600">(<%= @location.reviews_count %> отзывов)</span>
+          </span>
+          
+          <% if @location.category %>
+            <span class="text-slate-400">
+              🏷️ <%= @location.category %>
+            </span>
+          <% end %>
+        </div>
+      </div>
+      
+      <div class="text-right">
+        <div class="text-5xl font-bold <%= @location.health_score >= 60 ? 'text-green-400' : @location.health_score >= 40 ? 'text-yellow-400' : 'text-red-400' %>">
+          <%= @location.health_score.round %>
+        </div>
+        <p class="text-sm text-slate-500 mt-1">Health Score</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="flex gap-4 mb-8">
+    <%= button_to location_audit_reports_path(@location), method: :post, class: "px-6 py-3 bg-cyan-500 hover:bg-cyan-600 text-white rounded-lg font-medium transition-colors flex items-center gap-2" do %>
+      <span>🔄</span>
+      Запустить аудит
+    <% end %>
+    
+    <%= link_to edit_location_path(@location), class: "px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg font-medium transition-colors" do %>
+      Редактировать
+    <% end %>
+  </div>
+
+  <!-- Latest Audit -->
+  <% if @latest_audit %>
+    <div class="bg-slate-900 rounded-xl p-6 border border-slate-800 mb-8">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-semibold text-slate-200">Последний аудит</h3>
+        <%= link_to "Подробнее →", audit_report_path(@latest_audit), class: "text-sm text-cyan-400 hover:text-cyan-300" %>
+      </div>
+      
+      <div class="grid grid-cols-3 gap-4">
+        <div class="text-center p-4 bg-slate-800/50 rounded-lg">
+          <div class="text-2xl font-bold text-cyan-400"><%= @latest_audit.overall_score.round %></div>
+          <p class="text-xs text-slate-500 mt-1">Общий Score</p>
+        </div>
+        <div class="text-center p-4 bg-slate-800/50 rounded-lg">
+          <div class="text-2xl font-bold text-blue-400"><%= (@latest_audit.score_breakdown['reviews_score'] || 0).round %></div>
+          <p class="text-xs text-slate-500 mt-1">Отзывы</p>
+        </div>
+        <div class="text-center p-4 bg-slate-800/50 rounded-lg">
+          <div class="text-2xl font-bold text-purple-400"><%= (@latest_audit.score_breakdown['visuals_score'] || 0).round %></div>
+          <p class="text-xs text-slate-500 mt-1">Визуал</p>
+        </div>
+      </div>
+      
+      <p class="text-slate-400 mt-4 text-sm">
+        Проведен: <%= l @latest_audit.created_at, format: :long %>
+      </p>
+    </div>
+  <% end %>
+
+  <!-- Reviews -->
+  <div class="bg-slate-900 rounded-xl border border-slate-800">
+    <div class="p-6 border-b border-slate-800">
+      <h3 class="text-lg font-semibold text-slate-200">Отзывы (<%= @reviews.count %>)</h3>
+    </div>
+    
+    <div class="divide-y divide-slate-800">
+      <% @reviews.each do |review| %>
+        <div class="p-6">
+          <div class="flex items-start justify-between">
+            <div class="flex-1">
+              <div class="flex items-center gap-3">
+                <span class="text-lg">
+                  <%= "⭐" * review.rating %>
+                </span>
+                <% if review.sentiment %>
+                  <span class="px-2 py-0.5 text-xs rounded <%= review.positive? ? 'bg-green-500/10 text-green-400' : review.negative? ? 'bg-red-500/10 text-red-400' : 'bg-slate-700 text-slate-400' %>">
+                    <%= review.sentiment %>
+                  </span>
+                <% end %>
+              </div>
+              
+              <p class="text-slate-300 mt-3"><%= review.text %></p>
+              
+              <% if review.ai_response %>
+                <div class="mt-4 p-4 bg-cyan-500/5 border border-cyan-500/10 rounded-lg">
+                  <p class="text-sm text-cyan-400 mb-1">🤖 ИИ-ответ:</p>
+                  <p class="text-slate-400 text-sm"><%= review.ai_response %></p>
+                </div>
+              <% end %>
+              
+              <div class="flex items-center gap-4 mt-4 text-sm text-slate-500">
+                <% if review.author_name %>
+                  <span><%= review.author_name %></span>
+                <% end %>
+                <% if review.reviewed_at %>
+                  <span><%= l review.reviewed_at, format: :short %></span>
+                <% end %>
+              </div>
+            </div>
+          </div>
+        </div>
+      <% end %>
+      
+      <% if @reviews.empty? %>
+        <div class="p-8 text-center text-slate-500">
+          <p class="text-4xl mb-4">💬</p>
+          <p>Нет отзывов</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Audit History -->
+  <% if @audit_reports.count > 1 %>
+    <div class="mt-8 bg-slate-900 rounded-xl border border-slate-800">
+      <div class="p-6 border-b border-slate-800">
+        <h3 class="text-lg font-semibold text-slate-200">История аудитов</h3>
+      </div>
+      
+      <div class="divide-y divide-slate-800">
+        <% @audit_reports.drop(1).each do |report| %>
+          <%= link_to audit_report_path(report), class: "block p-4 hover:bg-slate-800/50 transition-colors" do %>
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-slate-400">
+                  <%= l report.created_at, format: :long %>
+                </span>
+                <span class="ml-2 px-2 py-0.5 rounded text-xs <%= report.completed? ? 'bg-green-500/10 text-green-400' : 'bg-yellow-500/10 text-yellow-400' %>">
+                  <%= report.status %>
+                </span>
+              </div>
+              <span class="text-xl font-bold <%= report.overall_score >= 60 ? 'text-green-400' : report.overall_score >= 40 ? 'text-yellow-400' : 'text-red-400' %>">
+                <%= report.overall_score.round %>
+              </span>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>
